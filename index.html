@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أتمتة النظام بالذكاء الاصطناعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060d1f;
+    --bg2: #0b1530;
+    --card: #0f1e3d;
+    --card2: #132248;
+    --accent: #00c8ff;
+    --accent2: #7c5cfc;
+    --accent3: #ff5f7e;
+    --gold: #ffc947;
+    --green: #00e5a0;
+    --text: #ddeeff;
+    --text-muted: #6a84b0;
+    --border: rgba(0,200,255,0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.8;
+  }
+  .bg-glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse at 15% 40%, rgba(124,92,252,0.12) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 20%, rgba(0,200,255,0.10) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 90%, rgba(0,229,160,0.07) 0%, transparent 50%);
+  }
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle { position: absolute; border-radius: 50%; animation: float linear infinite; opacity: 0.4; }
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.4; } 90% { opacity: 0.4; }
+    100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+  }
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(6,13,31,0.85); backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px; height: 65px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: 'Tajawal', sans-serif; font-size: 1.1rem; font-weight: 800;
+    color: var(--accent); display: flex; align-items: center; gap: 10px;
+  }
+  .nav-logo .icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+  .nav-links { display: flex; gap: 30px; list-style: none; }
+  .nav-links a { color: var(--text-muted); text-decoration: none; font-size: 0.88rem; font-weight: 600; transition: color 0.3s; }
+  .nav-links a:hover { color: var(--accent); }
+  .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding-top: 65px; position: relative;
+  }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(0,200,255,0.08); border: 1px solid rgba(0,200,255,0.25);
+    border-radius: 50px; padding: 7px 20px; font-size: 0.82rem; color: var(--accent);
+    font-weight: 700; margin-bottom: 30px; animation: fadeDown 0.8s ease forwards;
+  }
+  .hero-badge .dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.6; } }
+  .hero h1 { font-family: 'Tajawal', sans-serif; font-size: clamp(2.5rem, 6vw, 4.2rem); font-weight: 900; line-height: 1.2; margin-bottom: 24px; animation: fadeDown 0.8s 0.1s ease both; }
+  .hero h1 .line1 { display: block; color: var(--text); }
+  .hero h1 .line2 { display: block; background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero p { font-size: 1.05rem; color: var(--text-muted); max-width: 620px; margin: 0 auto 40px; animation: fadeDown 0.8s 0.2s ease both; }
+  .hero-cards { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; animation: fadeDown 0.8s 0.3s ease both; margin-bottom: 40px; }
+  .hero-card { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 14px 22px; display: flex; align-items: center; gap: 10px; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); transition: all 0.3s; }
+  .hero-card:hover { border-color: var(--accent); color: var(--text); transform: translateY(-3px); }
+  .hero-card span { font-size: 1.2rem; }
+  .scroll-hint { color: var(--text-muted); font-size: 0.8rem; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: fadeDown 1s 0.5s ease both; }
+  .scroll-arrow { width: 28px; height: 28px; border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: bounce 1.5s ease-in-out infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  section { padding: 90px 0; }
+  .section-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .section-label::before { content: ''; display: block; width: 24px; height: 2px; background: var(--accent); border-radius: 2px; }
+  .section-title { font-family: 'Tajawal', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.6rem); font-weight: 800; margin-bottom: 16px; line-height: 1.3; }
+  .section-title .hl { background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .section-desc { color: var(--text-muted); font-size: 0.98rem; max-width: 620px; margin-bottom: 50px; }
+  .def-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 700px) { .def-grid { grid-template-columns: 1fr; } }
+  .def-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; position: relative; overflow: hidden; transition: transform 0.3s, border-color 0.3s; }
+  .def-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .def-card:hover { transform: translateY(-4px); border-color: rgba(0,200,255,0.3); }
+  .def-card.full { grid-column: 1 / -1; }
+  .def-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+  .def-icon.blue { background: rgba(0,200,255,0.12); }
+  .def-icon.purple { background: rgba(124,92,252,0.12); }
+  .def-icon.green { background: rgba(0,229,160,0.12); }
+  .def-card h3 { font-family: 'Tajawal', sans-serif; font-size: 1.2rem; font-weight: 800; margin-bottom: 12px; }
+  .def-card p { color: var(--text-muted); font-size: 0.95rem; }
+  .def-card p strong { color: var(--accent); }
+  .compare-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); }
+  .compare-table th { padding: 20px 24px; text-align: center; font-family: 'Tajawal', sans-serif; font-size: 1rem; font-weight: 800; }
+  .compare-table th:first-child { background: var(--card2); color: var(--text-muted); text-align: right; width: 28%; }
+  .compare-table th.rpa-head { background: rgba(255,95,126,0.12); color: var(--accent3); border-right: 1px solid var(--border); border-left: 1px solid var(--border); }
+  .compare-table th.ai-head { background: rgba(0,200,255,0.10); color: var(--accent); }
+  .compare-table td { padding: 18px 24px; border-top: 1px solid var(--border); vertical-align: top; font-size: 0.93rem; }
+  .compare-table td:first-child { background: var(--card2); font-weight: 700; color: var(--gold); text-align: right; }
+  .compare-table td:nth-child(2) { background: rgba(255,95,126,0.04); border-right: 1px solid var(--border); border-left: 1px solid var(--border); color: #ffaabb; }
+  .compare-table td:nth-child(3) { background: rgba(0,200,255,0.04); color: #aadfff; }
+  .compare-table tr:hover td { filter: brightness(1.15); }
+  .steps { display: flex; flex-direction: column; gap: 0; position: relative; }
+  .steps::before { content: ''; position: absolute; right: 28px; top: 60px; bottom: 60px; width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3)); border-radius: 2px; }
+  .step { display: flex; gap: 28px; padding: 32px 0; align-items: flex-start; position: relative; }
+  .step-num { flex-shrink: 0; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Tajawal', sans-serif; font-size: 1.4rem; font-weight: 900; position: relative; z-index: 1; }
+  .step-num.n1 { background: rgba(0,200,255,0.15); color: var(--accent); border: 2px solid var(--accent); }
+  .step-num.n2 { background: rgba(124,92,252,0.15); color: var(--accent2); border: 2px solid var(--accent2); }
+  .step-num.n3 { background: rgba(255,95,126,0.15); color: var(--accent3); border: 2px solid var(--accent3); }
+  .step-content { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; flex: 1; transition: transform 0.3s, border-color 0.3s; }
+  .step-content:hover { transform: translateX(-4px); border-color: rgba(0,200,255,0.3); }
+  .step-content h3 { font-family: 'Tajawal', sans-serif; font-size: 1.2rem; font-weight: 800; margin-bottom: 10px; }
+  .step-content p { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 14px; }
+  .step-content .example { background: rgba(0,229,160,0.06); border: 1px solid rgba(0,229,160,0.2); border-radius: 10px; padding: 12px 16px; font-size: 0.88rem; color: var(--green); display: flex; gap: 8px; align-items: flex-start; }
+  .fields-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 800px) { .fields-grid { grid-template-columns: 1fr; } }
+  .field-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; text-align: center; transition: all 0.3s; cursor: default; position: relative; overflow: hidden; }
+  .field-card::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; border-radius: 20px; }
+  .field-card.f1::after { background: radial-gradient(at 50% 0%, rgba(0,200,255,0.08), transparent 70%); }
+  .field-card.f2::after { background: radial-gradient(at 50% 0%, rgba(124,92,252,0.08), transparent 70%); }
+  .field-card.f3::after { background: radial-gradient(at 50% 0%, rgba(0,229,160,0.08), transparent 70%); }
+  .field-card:hover { transform: translateY(-6px); }
+  .field-card:hover::after { opacity: 1; }
+  .field-card:hover.f1 { border-color: rgba(0,200,255,0.4); }
+  .field-card:hover.f2 { border-color: rgba(124,92,252,0.4); }
+  .field-card:hover.f3 { border-color: rgba(0,229,160,0.4); }
+  .field-emoji { font-size: 3rem; margin-bottom: 16px; display: block; }
+  .field-card h3 { font-family: 'Tajawal', sans-serif; font-size: 1.1rem; font-weight: 800; margin-bottom: 10px; }
+  .field-card p { color: var(--text-muted); font-size: 0.9rem; }
+  .forms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 800px) { .forms-grid { grid-template-columns: 1fr; } }
+  .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px; transition: all 0.3s; }
+  .form-card:hover { transform: translateY(-5px); border-color: rgba(124,92,252,0.4); }
+  .form-tag { display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; padding: 4px 12px; border-radius: 50px; margin-bottom: 16px; }
+  .form-tag.t1 { background: rgba(0,200,255,0.12); color: var(--accent); }
+  .form-tag.t2 { background: rgba(124,92,252,0.12); color: var(--accent2); }
+  .form-tag.t3 { background: rgba(0,229,160,0.12); color: var(--green); }
+  .form-card h3 { font-family: 'Tajawal', sans-serif; font-size: 1.1rem; font-weight: 800; margin-bottom: 10px; }
+  .form-card p { color: var(--text-muted); font-size: 0.9rem; }
+  .form-example { margin-top: 14px; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+  .form-example::before { content: 'arrow'; font-size: 0; }
+  .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 700px) { .pc-grid { grid-template-columns: 1fr; } }
+  .pc-box { border-radius: 20px; padding: 32px; }
+  .pc-box.pros { background: rgba(0,229,160,0.05); border: 1px solid rgba(0,229,160,0.2); }
+  .pc-box.cons { background: rgba(255,95,126,0.05); border: 1px solid rgba(255,95,126,0.2); }
+  .pc-title { font-family: 'Tajawal', sans-serif; font-size: 1.2rem; font-weight: 800; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+  .pc-title.pros-t { color: var(--green); }
+  .pc-title.cons-t { color: var(--accent3); }
+  .pc-item { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 22px; }
+  .pc-item:last-child { margin-bottom: 0; }
+  .pc-dot { flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; margin-top: 8px; }
+  .pros .pc-dot { background: var(--green); }
+  .cons .pc-dot { background: var(--accent3); }
+  .pc-item h4 { font-size: 0.98rem; font-weight: 700; margin-bottom: 5px; }
+  .pros .pc-item h4 { color: var(--green); }
+  .cons .pc-item h4 { color: var(--accent3); }
+  .pc-item p { color: var(--text-muted); font-size: 0.88rem; }
+  .quiz-box { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 40px; }
+  .quiz-progress { display: flex; gap: 6px; margin-bottom: 30px; }
+  .quiz-progress .seg { height: 4px; flex: 1; background: rgba(255,255,255,0.08); border-radius: 4px; transition: background 0.4s; }
+  .quiz-progress .seg.done { background: var(--accent); }
+  .quiz-progress .seg.active { background: var(--accent2); }
+  .quiz-q { font-family: 'Tajawal', sans-serif; font-size: 1.25rem; font-weight: 700; margin-bottom: 24px; min-height: 60px; }
+  .quiz-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .quiz-opt { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 20px; cursor: pointer; font-size: 0.95rem; text-align: right; transition: all 0.25s; display: flex; align-items: center; gap: 12px; }
+  .quiz-opt:hover:not(.locked) { border-color: rgba(0,200,255,0.4); background: rgba(0,200,255,0.05); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(0,229,160,0.08); }
+  .quiz-opt.wrong { border-color: var(--accent3); background: rgba(255,95,126,0.08); }
+  .quiz-opt .opt-letter { flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: var(--text-muted); }
+  .quiz-opt.correct .opt-letter { background: var(--green); color: #000; }
+  .quiz-opt.wrong .opt-letter { background: var(--accent3); color: #fff; }
+  .quiz-feedback { border-radius: 10px; padding: 14px 18px; font-size: 0.92rem; font-weight: 600; margin-bottom: 20px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: rgba(0,229,160,0.1); border: 1px solid rgba(0,229,160,0.3); color: var(--green); }
+  .quiz-feedback.no { background: rgba(255,95,126,0.1); border: 1px solid rgba(255,95,126,0.3); color: var(--accent3); }
+  .quiz-actions { display: flex; gap: 12px; justify-content: flex-end; }
+  .btn { padding: 12px 28px; border-radius: 12px; border: none; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 0.92rem; font-weight: 700; transition: all 0.25s; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; box-shadow: 0 4px 20px rgba(0,200,255,0.2); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,200,255,0.35); }
+  .btn-secondary { background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+  .quiz-result { text-align: center; display: none; }
+  .quiz-result.show { display: block; }
+  .result-score { font-family: 'Tajawal', sans-serif; font-size: 4rem; font-weight: 900; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 20px 0 10px; }
+  .result-msg { color: var(--text-muted); margin-bottom: 24px; }
+  footer { border-top: 1px solid var(--border); padding: 40px 24px; text-align: center; position: relative; z-index: 1; }
+  .footer-student { font-family: 'Tajawal', sans-serif; font-size: 1rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+  .footer-student span { color: var(--gold); }
+  .footer-copy { font-size: 0.8rem; color: rgba(255,255,255,0.2); }
+  .divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; margin-bottom: 50px; }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="particles" id="particles"></div>
+
+<nav>
+  <div class="nav-logo">
+    <div class="icon">🤖</div>
+    أتمتة الذكاء الاصطناعي
+  </div>
+  <ul class="nav-links">
+    <li><a href="#intro">التعريف</a></li>
+    <li><a href="#compare">المقارنة</a></li>
+    <li><a href="#how">كيف تعمل</a></li>
+    <li><a href="#fields">المجالات</a></li>
+    <li><a href="#quiz">الاختبار</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrapper">
+    <div class="hero-inner">
+      <div class="hero-badge">
+        <div class="dot"></div>
+        مادة تعليمية — عبد الرحمن أبو يمن
+      </div>
+      <h1>
+        <span class="line1">أتمتة النظام باستخدام</span>
+        <span class="line2">الذكاء الاصطناعي</span>
+      </h1>
+      <p>رحلة تعليمية تفاعلية لفهم كيف تُحدث تقنيات الذكاء الاصطناعي ثورة في أتمتة الأنظمة والعمليات من حولنا</p>
+      <div class="hero-cards">
+        <div class="hero-card"><span>⚡</span> السرعة الفائقة</div>
+        <div class="hero-card"><span>🎯</span> الدقة المتناهية</div>
+        <div class="hero-card"><span>🧠</span> التعلم الذاتي</div>
+        <div class="hero-card"><span>🔄</span> المرونة والتكيف</div>
+      </div>
+      <div class="scroll-hint">
+        <span>اسحب للأسفل</span>
+        <div class="scroll-arrow">&#8595;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="wrapper">
+    <div class="reveal">
+      <div class="section-label">التعريف</div>
+      <h2 class="section-title">ما هي <span class="hl">الأتمتة</span>؟</h2>
+      <p class="section-desc">فهم المفاهيم الأساسية لعالم الأتمتة وكيف يختلف الذكاء الاصطناعي عن الأتمتة التقليدية</p>
+      <div class="divider"></div>
+    </div>
+    <div class="def-grid">
+      <div class="def-card reveal">
+        <div class="def-icon blue">&#9881;&#65039;</div>
+        <h3>الأتمتة (Automation)</h3>
+        <p>استخدام التكنولوجيا والتقنيات الحديثة لتنفيذ المهام التي كانت تتطلب تدخلاً بشرياً، بهدف تحسين <strong>الكفاءة والدقة والسرعة</strong>. ببساطة: جعل الآلات أو البرامج تعمل من تلقاء نفسها.</p>
+      </div>
+      <div class="def-card reveal">
+        <div class="def-icon purple">🤖</div>
+        <h3>أتمتة الذكاء الاصطناعي (AI Automation)</h3>
+        <p>دمج تقنيات الذكاء الاصطناعي مع الأدوات البرمجية لتنفيذ مهام معقدة تتطلب قدرات مثل <strong>الإدراك والتعلم واتخاذ القرار</strong>.</p>
+      </div>
+      <div class="def-card full reveal">
+        <div class="def-icon green">💡</div>
+        <h3>الفرق الجوهري</h3>
+        <p>الأتمتة التقليدية تعتمد على <strong>قواعد ثابتة</strong> (إذا حدث "أ" افعل "ب")، بينما الأتمتة بالذكاء الاصطناعي تعتمد على <strong>البيانات والأنماط</strong>، مما يمنح النظام القدرة على التكيف مع المتغيرات وتحسين أدائه ذاتياً.<br><br>
+        مثال حي: المساعدات الذكية كـ <strong>Siri</strong> و<strong>Google Assistant</strong> تؤتمت مهام مثل ضبط المنبه والاتصال بمجرد سماع صوتك وفهم قصدك.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="compare" style="background: rgba(255,255,255,0.01);">
+  <div class="wrapper">
+    <div class="reveal">
+      <div class="section-label">المقارنة</div>
+      <h2 class="section-title">الأتمتة العادية <span class="hl">مقابل</span> الذكاء الاصطناعي</h2>
+      <p class="section-desc">مقارنة شاملة من ثلاثة محاور أساسية: طريقة العمل، البيانات، والمرونة</p>
+      <div class="divider"></div>
+    </div>
+    <div class="reveal">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>المحور</th>
+            <th class="rpa-head">&#10060; الأتمتة العادية (RPA)</th>
+            <th class="ai-head">&#9989; الأتمتة بالذكاء الاصطناعي</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>طريقة العمل</td>
+            <td>قواعد ثابتة مبرمجة مسبقاً (If/Then). لا تستطيع التصرف خارج ما بُرمجت عليه.</td>
+            <td>تتعلم من البيانات وتحلل الموقف وتستنتج الحل الأفضل بناءً على التجارب السابقة.</td>
+          </tr>
+          <tr>
+            <td>التعامل مع البيانات</td>
+            <td>فقط البيانات المرتبة والواضحة مثل أرقام Excel أو خانات محددة في النماذج.</td>
+            <td>تفهم البيانات غير المنظمة: النصوص، الأصوات، الصور، الفيديوهات، وتحولها إلى أفعال.</td>
+          </tr>
+          <tr>
+            <td>المرونة والتكيف</td>
+            <td>"جامدة" — أي تغيير بسيط يوقف النظام ويستلزم إعادة برمجة يدوية.</td>
+            <td>"مرنة" — تتكيف مع التغييرات وتفهم السياق الجديد دون تدخل بشري.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrapper">
+    <div class="reveal">
+      <div class="section-label">آلية العمل</div>
+      <h2 class="section-title">كيف <span class="hl">تعمل</span> الأتمتة بالذكاء الاصطناعي؟</h2>
+      <p class="section-desc">ثلاث مراحل متكاملة يمر بها النظام لاتخاذ قراراته الذكية</p>
+      <div class="divider"></div>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-content">
+          <h3>🔍 مرحلة جمع البيانات — الإدراك</h3>
+          <p>يبدأ النظام بجمع المعلومات من محيطه باستخدام الحساسات (Sensors) أو الكاميرات أو عبر استقبال البيانات الرقمية مثل النصوص والملفات. في هذه المرحلة يعمل الذكاء الاصطناعي كـ "عين" أو "أذن" للنظام.</p>
+        </div>
+        <div class="step-num n1">١</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-content">
+          <h3>🧠 مرحلة المعالجة والتحليل — التفكير</h3>
+          <p>يستخدم النظام خوارزميات التعلم الآلي (Machine Learning) لتحليل البيانات. بدلاً من مجرد اتباع أوامر ثابتة، يقوم النظام بـ:</p>
+          <ul style="color: var(--text-muted); font-size: 0.92rem; padding-right: 20px; margin: 10px 0; list-style: disc;">
+            <li>التعرف على الأنماط</li>
+            <li>توقع النتائج بناءً على بيانات سابقة</li>
+            <li>تقييم الخيارات المتاحة</li>
+          </ul>
+        </div>
+        <div class="step-num n2">٢</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-content">
+          <h3>⚡ مرحلة اتخاذ القرار — الفعل</h3>
+          <p>بناءً على التحليل، يختار النظام الإجراء الأنسب للتنفيذ بشكل آلي تماماً وفي أجزاء من الثانية.</p>
+          <div class="example">
+            💡 مثال: إذا اكتشف نظام الأمان الذكي وجهاً غير معروف يحاول الدخول، يتخذ قراراً فورياً بإغلاق الأبواب وإرسال تنبيه — بدلاً من مجرد تسجيل الفيديو.
+          </div>
+        </div>
+        <div class="step-num n3">٣</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FIELDS -->
+<section id="fields" style="background: rgba(255,255,255,0.01);">
+  <div class="wrapper">
+    <div class="reveal">
+      <div class="section-label">مجالات التطبيق</div>
+      <h2 class="section-title">أين تُطبَّق <span class="hl">هذه التقنية</span>؟</h2>
+      <p class="section-desc">تغزو الأتمتة الذكية مجالات حياتنا بشكل متسارع</p>
+      <div class="divider"></div>
+    </div>
+    <div class="fields-grid reveal">
+      <div class="field-card f1">
+        <span class="field-emoji">🏭</span>
+        <h3>المجال الصناعي</h3>
+        <p>روبوتات ذكية قادرة على العمل بجانب البشر وتغيير مهامها بناءً على نوع المنتج — الثورة الصناعية الرابعة.</p>
+      </div>
+      <div class="field-card f2">
+        <span class="field-emoji">🏥</span>
+        <h3>الرعاية الصحية</h3>
+        <p>أنظمة تحلل صور الأشعة والتحاليل الطبية لاكتشاف الأمراض مثل السرطان في مراحل مبكرة جداً.</p>
+      </div>
+      <div class="field-card f3">
+        <span class="field-emoji">📦</span>
+        <h3>النقل واللوجستيات</h3>
+        <p>مستودعات Amazon حيث تتحرك الروبوتات لنقل البضائع وترتيبها آلياً بكفاءة عالية.</p>
+      </div>
+    </div>
+
+    <div style="margin-top: 70px;" class="reveal">
+      <div class="section-label">أشكال الأتمتة</div>
+      <h2 class="section-title">أشكال <span class="hl">الأتمتة</span> بالذكاء الاصطناعي</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="forms-grid reveal">
+      <div class="form-card">
+        <div class="form-tag t1">برمجية ذكية</div>
+        <h3>Intelligent Software Automation</h3>
+        <p>لا تحتاج لآلات — تعيش داخل الحواسيب والشبكات. الـ Chatbots التي ترد على الرسائل وتجدول المواعيد آلياً.</p>
+      </div>
+      <div class="form-card">
+        <div class="form-tag t2">أنظمة ذاتية</div>
+        <h3>Autonomous Systems</h3>
+        <p>أنظمة تتحرك وتتخذ قرارات في بيئات متغيرة — السيارات ذاتية القيادة باستخدام الكاميرات والحساسات.</p>
+      </div>
+      <div class="form-card">
+        <div class="form-tag t3">رؤية حاسوبية</div>
+        <h3>Computer Vision</h3>
+        <p>أنظمة "ترى" وتحلل ما تراه لاتخاذ إجراء — كاميرات على خطوط الإنتاج تكتشف المنتجات التالفة وتستبعدها آلياً.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROS & CONS -->
+<section id="pc">
+  <div class="wrapper">
+    <div class="reveal">
+      <div class="section-label">التقييم</div>
+      <h2 class="section-title">الإيجابيات <span class="hl">والتحديات</span></h2>
+      <p class="section-desc">رؤية متوازنة لما تقدمه الأتمتة وما تطرحه من تحديات</p>
+      <div class="divider"></div>
+    </div>
+    <div class="pc-grid reveal">
+      <div class="pc-box pros">
+        <div class="pc-title pros-t">&#9989; الإيجابيات</div>
+        <div class="pc-item">
+          <div class="pc-dot"></div>
+          <div>
+            <h4>الدقة المتناهية وتقليل الأخطاء</h4>
+            <p>النظام لا يصاب بالملل أو التعب، مما يُلغي الأخطاء البشرية في البيانات الحساسة كالحسابات المالية والفحوصات الطبية.</p>
+          </div>
+        </div>
+        <div class="pc-item">
+          <div class="pc-dot"></div>
+          <div>
+            <h4>السرعة الفائقة والإنتاجية المستمرة</h4>
+            <p>معالجة ملايين البيانات في ثوانٍ، والعمل 24/7 دون توقف — مهام تستغرق أسابيع تنجز في ساعات قليلة.</p>
+          </div>
+        </div>
+        <div class="pc-item">
+          <div class="pc-dot"></div>
+          <div>
+            <h4>قرارات موضوعية مبنية على الحقائق</h4>
+            <p>الذكاء الاصطناعي لا ينحاز — قرارات دقيقة كالموافقة على القروض وتشخيص الأمراض بناءً على تحليل شامل للبيانات.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pc-box cons">
+        <div class="pc-title cons-t">&#9888;&#65039; التحديات</div>
+        <div class="pc-item">
+          <div class="pc-dot"></div>
+          <div>
+            <h4>التكلفة العالية في البداية</h4>
+            <p>ميزانيات ضخمة للتأسيس تشمل الأجهزة المتطورة، اشتراكات البرمجيات، وتوظيف خبراء متخصصين للبرمجة والصيانة.</p>
+          </div>
+        </div>
+        <div class="pc-item">
+          <div class="pc-dot"></div>
+          <div>
+            <h4>التهديد بفقدان الوظائف</h4>
+            <p>الأتمتة تؤدي المهام الروتينية والمكررة بشكل أسرع وأرخص، مما قد يؤدي إلى الاستغناء عن عمالة في مجالات عدة.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" style="background: rgba(255,255,255,0.01);">
+  <div class="wrapper">
+    <div class="reveal">
+      <div class="section-label">اختبر نفسك</div>
+      <h2 class="section-title">اختبار <span class="hl">تفاعلي</span></h2>
+      <p class="section-desc">ما مدى استيعابك للمادة؟ أجب على الأسئلة التالية</p>
+      <div class="divider"></div>
+    </div>
+    <div class="quiz-box reveal" id="quiz-box">
+      <div class="quiz-progress" id="quiz-progress"></div>
+      <div class="quiz-meta" id="quiz-meta"></div>
+      <div class="quiz-q" id="quiz-question"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <div class="quiz-actions">
+        <button class="btn btn-secondary" id="btn-skip" onclick="nextQ()">تخطي &#8594;</button>
+        <button class="btn btn-primary" id="btn-next" onclick="nextQ()" style="display:none">التالي &#8594;</button>
+      </div>
+      <div class="quiz-result" id="quiz-result">
+        <div style="font-size: 3rem;">🎉</div>
+        <div class="result-score" id="result-score"></div>
+        <div class="result-msg" id="result-msg"></div>
+        <button class="btn btn-primary" onclick="restartQuiz()">إعادة الاختبار</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-student">عمل الطالب: <span>عبد الرحمن أبو يمن</span></div>
+  <div class="footer-copy">أتمتة النظام باستخدام الذكاء الاصطناعي — موقع تعليمي تفاعلي</div>
+</footer>
+
+<script>
+// PARTICLES
+const container = document.getElementById('particles');
+const colors = ['#00c8ff','#7c5cfc','#00e5a0','#ff5f7e','#ffc947'];
+for (let i = 0; i < 28; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 2;
+  p.style.cssText = `width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};right:${Math.random()*100}%;animation-duration:${Math.random()*20+15}s;animation-delay:${Math.random()*-20}s;`;
+  container.appendChild(p);
+}
+
+// SCROLL REVEAL
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// QUIZ
+const questions = [
+  { q: 'ما الفرق الرئيسي بين الأتمتة التقليدية والأتمتة بالذكاء الاصطناعي؟', options: ['الأتمتة التقليدية أسرع دائماً','الأتمتة التقليدية تعتمد على قواعد ثابتة بينما الذكاء الاصطناعي يتعلم من البيانات','الأتمتة بالذكاء الاصطناعي أرخص دائماً','لا يوجد فرق بينهما'], answer: 1, fb: 'صحيح! الأتمتة التقليدية تتبع قواعد If/Then الصارمة، بينما الذكاء الاصطناعي يتعلم ويتكيف مع المواقف الجديدة.', ok: true },
+  { q: 'ما المرحلة الأولى في عمل أتمتة الذكاء الاصطناعي؟', options: ['اتخاذ القرار','المعالجة والتحليل','جمع البيانات (الإدراك)','تنفيذ الأوامر المبرمجة'], answer: 2, fb: 'صحيح! يبدأ النظام بجمع المعلومات عبر الحساسات والكاميرات — مرحلة الإدراك.', ok: true },
+  { q: 'أي مما يلي مثال على الأتمتة الذكية بالذكاء الاصطناعي؟', options: ['جدول Excel يحسب تلقائياً','مساعد Siri الذي يفهم صوتك ويلبي طلبك','ساعة منبه عادية','آلة طباعة تعمل بضغطة زر'], answer: 1, fb: 'صحيح! Siri يفهم اللغة الطبيعية ويتخذ قرارات — وهذا جوهر الأتمتة الذكية.', ok: true },
+  { q: 'ما الميزة الأساسية للأتمتة بالذكاء الاصطناعي فيما يخص البيانات؟', options: ['تتعامل فقط مع الأرقام','تتعامل مع البيانات غير المنظمة كالصور والأصوات والنصوص','تحتاج بيانات منظمة فقط مثل Excel','لا تستطيع معالجة الصور'], answer: 1, fb: 'ممتاز! قدرة فهم البيانات غير المنظمة هي الميزة التي تميزها عن الأتمتة التقليدية.', ok: true },
+  { q: 'ما أبرز تحدٍّ اجتماعي لأتمتة الذكاء الاصطناعي؟', options: ['ارتفاع جودة المنتجات','التهديد بفقدان بعض الوظائف التقليدية','انخفاض تكاليف الإنتاج','زيادة الإنتاجية في المصانع'], answer: 1, fb: 'صحيح! تعويض المهام الروتينية بالأتمتة يُعدّ من أكثر التحديات الاجتماعية جدلاً.', ok: true }
+];
+
+let current = 0, score = 0, answered = false;
+
+function buildProgress() {
+  document.getElementById('quiz-progress').innerHTML = questions.map((_,i) =>
+    `<div class="seg ${i<current?'done':i===current?'active':''}"></div>`).join('');
+}
+
+function loadQ() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('quiz-meta').textContent = `سؤال ${current+1} من ${questions.length}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  const letters = ['أ','ب','ج','د'];
+  document.getElementById('quiz-options').innerHTML = q.options.map((opt,i) =>
+    `<div class="quiz-opt" onclick="pick(this,${i})"><div class="opt-letter">${letters[i]}</div>${opt}</div>`
+  ).join('');
+  const fb = document.getElementById('quiz-feedback');
+  fb.className = 'quiz-feedback'; fb.textContent = '';
+  document.getElementById('btn-skip').style.display = 'inline-flex';
+  document.getElementById('btn-next').style.display = 'none';
+  buildProgress();
+}
+
+function pick(el, idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  document.querySelectorAll('.quiz-opt').forEach(o => o.classList.add('locked'));
+  const fb = document.getElementById('quiz-feedback');
+  if (idx === q.answer) {
+    el.classList.add('correct'); score++;
+    fb.textContent = '✅ ' + q.fb;
+    fb.className = 'quiz-feedback show ok';
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[q.answer].classList.add('correct');
+    fb.textContent = '❌ الإجابة الصحيحة: ' + q.fb;
+    fb.className = 'quiz-feedback show no';
+  }
+  document.getElementById('btn-skip').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'inline-flex';
+}
+
+function nextQ() {
+  current++;
+  if (current >= questions.length) { showResult(); } else { loadQ(); }
+}
+
+function showResult() {
+  ['quiz-progress','quiz-meta','quiz-question','quiz-options','quiz-feedback'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById('btn-skip').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+  const pct = Math.round((score/questions.length)*100);
+  let msg = pct>=80 ? '🌟 ممتاز! أتقنت المادة بشكل رائع' : pct>=60 ? '👍 جيد جداً! راجع بعض النقاط' : '📚 تحتاج لمراجعة المادة مجدداً';
+  document.getElementById('result-score').textContent = `${score} / ${questions.length}`;
+  document.getElementById('result-msg').textContent = `${pct}% — ${msg}`;
+  document.getElementById('quiz-result').className = 'quiz-result show';
+}
+
+function restartQuiz() {
+  current = 0; score = 0;
+  ['quiz-progress','quiz-meta','quiz-question','quiz-options'].forEach(id => {
+    document.getElementById(id).style.display = '';
+  });
+  document.getElementById('quiz-result').className = 'quiz-result';
+  loadQ();
+}
+
+loadQ();
+</script>
+</body>
+</html>
